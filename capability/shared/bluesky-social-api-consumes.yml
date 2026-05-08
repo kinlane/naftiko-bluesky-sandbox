@@ -1,0 +1,60 @@
+naftiko: "1.0.0-alpha2"
+consumes:
+  - namespace: bluesky
+    type: http
+    baseUri: "https://mocks.naftiko.net/rest/bluesky-social-api/1.0.0"
+    resources:
+      - name: get-profile
+        path: "/xrpc/app.bsky.actor.getProfile"
+        operations:
+          - name: get-profile
+            method: GET
+            inputParameters:
+              - name: actor
+                in: query
+
+      - name: search-actors
+        path: "/xrpc/app.bsky.actor.searchActors"
+        operations:
+          - name: search-actors
+            method: GET
+            inputParameters:
+              - name: q
+                in: query
+              - name: limit
+                in: query
+                required: false
+
+      - name: get-author-feed
+        path: "/xrpc/app.bsky.feed.getAuthorFeed"
+        operations:
+          - name: get-author-feed
+            method: GET
+            inputParameters:
+              - name: actor
+                in: query
+              - name: limit
+                in: query
+                required: false
+
+      - name: get-timeline
+        path: "/xrpc/app.bsky.feed.getTimeline"
+        operations:
+          - name: get-timeline
+            method: GET
+            inputParameters:
+              - name: limit
+                in: query
+                required: false
+
+      - name: search-posts
+        path: "/xrpc/app.bsky.feed.searchPosts"
+        operations:
+          - name: search-posts
+            method: GET
+            inputParameters:
+              - name: q
+                in: query
+              - name: limit
+                in: query
+                required: false

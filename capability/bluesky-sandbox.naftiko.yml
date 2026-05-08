@@ -1,0 +1,174 @@
+naftiko: "1.0.0-alpha2"
+
+info:
+  label: "Bluesky Sandbox"
+  description: "Naftiko Sandbox — wraps the Bluesky Social API mocks hosted at mocks.naftiko.net. Exposes MCP, REST, and Skill adapters for AI agents and downstream tools."
+  tags:
+    - Bluesky
+    - Naftiko Sandbox
+    - MCP
+    - Mocks
+
+binds:
+  - namespace: "sandbox-env"
+    description: "Sandbox bearer token for the Naftiko Framework MCP server."
+    location: "file:///./shared/secrets.yaml"
+    keys:
+      MCP_SERVER_TOKEN: "mcp-server-token"
+
+capability:
+  consumes:
+    - import: bluesky
+      location: ./shared/bluesky-social-api-consumes.yml
+
+  exposes:
+    - type: mcp
+      address: "0.0.0.0"
+      port: 3001
+      namespace: bluesky-sandbox-tools
+      authentication:
+        type: bearer
+        token: "{{MCP_SERVER_TOKEN}}"
+      description: "Bluesky MCP tools — backed by mocks.naftiko.net"
+      tools:
+        - name: get-profile
+          description: "Fetch a user's Bluesky profile by handle or DID"
+          call: bluesky.get-profile
+          inputParameters:
+            - name: actor
+              in: query
+              description: "Handle (e.g., naftiko.bsky.social) or DID of the actor to look up"
+              required: true
+
+        - name: search-actors
+          description: "Search Bluesky actors by query string"
+          call: bluesky.search-actors
+          inputParameters:
+            - name: q
+              in: query
+              description: "Search query (handle, display name, or keyword)"
+              required: true
+            - name: limit
+              in: query
+              description: "Max number of results"
+              required: false
+
+        - name: get-author-feed
+          description: "Fetch the public feed of posts authored by a specific actor"
+          call: bluesky.get-author-feed
+          inputParameters:
+            - name: actor
+              in: query
+              description: "Handle or DID of the author"
+              required: true
+            - name: limit
+              in: query
+              description: "Max number of posts"
+              required: false
+
+        - name: get-timeline
+          description: "Fetch the authenticated user's home timeline"
+          call: bluesky.get-timeline
+          inputParameters:
+            - name: limit
+              in: query
+              description: "Max number of posts"
+              required: false
+
+        - name: search-posts
+          description: "Full-text search across Bluesky posts"
+          call: bluesky.search-posts
+          inputParameters:
+            - name: q
+              in: query
+              description: "Search query"
+              required: true
+            - name: limit
+              in: query
+              description: "Max number of results"
+              required: false
+
+    - type: rest
+      address: "0.0.0.0"
+      port: 3002
+      namespace: bluesky-sandbox-api
+      description: "Bluesky REST adapter — exposes the same domain as REST resources."
+      resources:
+        - name: profile
+          path: "/profile"
+          operations:
+            - method: GET
+              call: bluesky.get-profile
+              inputParameters:
+                - name: actor
+                  in: query
+                  required: true
+
+        - name: search-actors
+          path: "/actors/search"
+          operations:
+            - method: GET
+              call: bluesky.search-actors
+              inputParameters:
+                - name: q
+                  in: query
+                  required: true
+                - name: limit
+                  in: query
+                  required: false
+
+        - name: author-feed
+          path: "/feeds/author"
+          operations:
+            - method: GET
+              call: bluesky.get-author-feed
+              inputParameters:
+                - name: actor
+                  in: query
+                  required: true
+                - name: limit
+                  in: query
+                  required: false
+
+        - name: timeline
+          path: "/feeds/timeline"
+          operations:
+            - method: GET
+              call: bluesky.get-timeline
+              inputParameters:
+                - name: limit
+                  in: query
+                  required: false
+
+        - name: search-posts
+          path: "/posts/search"
+          operations:
+            - method: GET
+              call: bluesky.search-posts
+              inputParameters:
+                - name: q
+                  in: query
+                  required: true
+                - name: limit
+                  in: query
+                  required: false
+
+    - type: skill
+      address: "0.0.0.0"
+      port: 3003
+      namespace: bluesky-sandbox-skills
+      description: "Bluesky skill server for structured agent discovery."
+      groups:
+        - name: read-bluesky
+          description: "Read-only Bluesky operations — profile, feeds, search."
+          skills:
+            - name: get-profile
+              call: bluesky.get-profile
+            - name: search-actors
+              call: bluesky.search-actors
+            - name: get-author-feed
+              call: bluesky.get-author-feed
+            - name: get-timeline
+              call: bluesky.get-timeline
+            - name: search-posts
+              call: bluesky.search-posts
